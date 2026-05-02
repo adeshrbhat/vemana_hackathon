@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patient Portal — HealthWatch</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg:       #f0f4ff;
+  --surface:  #ffffff;
+  --surface2: #f8faff;
+  --border:   #e2e8f8;
+  --text:     #1a1f36;
+  --muted:    #7c8db5;
+  --accent:   #4f6ef7;
+  --accent2:  #7c3aed;
+  --stable:   #059669;
+  --warning:  #d97706;
+  --critical: #dc2626;
+
+  --font-head: 'DM Serif Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+/* ─── Background texture ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(79,110,247,.08), transparent),
+    radial-gradient(ellipse 60% 80% at 80% 90%, rgba(124,58,237,.06), transparent);
+  pointer-events: none; z-index: 0;
+}
+
+/* ─── Page Shell ─── */
+.page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ─── Header ─── */
+.portal-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 1px 12px rgba(79,110,247,.06);
+}
+.portal-logo { display: flex; align-items: center; gap: 12px; }
+.portal-logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.portal-logo-text h1 { font-family: var(--font-head); font-size: 18px; color: var(--text); line-height: 1.1; }
+.portal-logo-text p { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.btn-back {
+  font-size: 13px; color: var(--accent); border: 1px solid rgba(79,110,247,.3);
+  background: rgba(79,110,247,.06); border-radius: 8px; padding: 8px 16px;
+  cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.btn-back:hover { background: rgba(79,110,247,.12); }
+
+/* ─── Login Screen ─── */
+#login-screen {
+  flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px;
+}
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 48px;
+  width: 100%; max-width: 480px;
+  box-shadow: 0 20px 60px rgba(79,110,247,.10);
+  animation: rise .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes rise { from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:none;} }
+
+.login-hero { text-align: center; margin-bottom: 36px; }
+.login-hero-icon { font-size: 48px; margin-bottom: 12px; }
+.login-hero h2 { font-family: var(--font-head); font-size: 28px; color: var(--text); margin-bottom: 6px; }
+.login-hero p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .5px; }
+.form-input {
+  background: var(--surface2); border: 1.5px solid var(--border);
+  color: var(--text); font-family: var(--font-body); font-size: 15px;
+  padding: 13px 16px; border-radius: 12px; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,.1); }
+.form-input::placeholder { color: var(--muted); }
+
+.btn-login {
+  width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 14px;
+  padding: 15px; font-family: var(--font-body); font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: opacity .2s, transform .2s; margin-top: 8px;
+}
+.btn-login:hover { opacity: .9; transform: translateY(-1px); }
+.login-error { color: var(--critical); font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+
+/* ─── Dashboard Screen ─── */
+#dashboard-screen {
+  flex: 1; display: none; padding: 32px; max-width: 900px; margin: 0 auto; width: 100%;
+}
+
+.welcome-banner {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border-radius: 20px; padding: 28px 32px; margin-bottom: 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.welcome-text h2 { font-family: var(--font-head); font-size: 26px; margin-bottom: 4px; }
+.welcome-text p  { font-size: 14px; opacity: .85; }
+.logout-btn {
+  background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3);
+  color: #fff; border-radius: 10px; padding: 8px 18px; font-size: 13px;
+  cursor: pointer; transition: background .2s;
+}
+.logout-btn:hover { background: rgba(255,255,255,.3); }
+
+/* Status card */
+.status-card-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.status-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px;
+  padding: 20px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,.04);
+}
+.status-card .sc-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.status-card .sc-value { font-family: var(--font-head); font-size: 28px; }
+.status-card.critical-card { border-color: rgba(220,38,38,.3); background: rgba(220,38,38,.03); }
+.status-card.critical-card .sc-value { color: var(--critical); }
+.status-card.warning-card  { border-color: rgba(217,119,6,.3);  background: rgba(217,119,6,.03); }
+.status-card.warning-card  .sc-value { color: var(--warning); }
+.status-card.stable-card   { border-color: rgba(5,150,105,.3);  background: rgba(5,150,105,.03); }
+.status-card.stable-card   .sc-value { color: var(--stable); }
+.status-card.appt-card     { border-color: rgba(79,110,247,.3); background: rgba(79,110,247,.03); }
+.status-card.appt-card     .sc-value { color: var(--accent); font-size: 18px; }
+
+/* Section */
+.section-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 24px 28px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.04);
+}
+.section-card-title {
+  font-family: var(--font-head); font-size: 18px; color: var(--text);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+
+/* Risk meter */
+.risk-meter { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.risk-circle {
+  width: 88px; height: 88px; border-radius: 50%; position: relative; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(var(--risk-clr, #10b981) var(--risk-pct, 0%), #e2e8f8 0%);
+  box-shadow: 0 4px 20px var(--risk-shadow, rgba(5,150,105,.2));
+}
+.risk-circle-inner {
+  width: 66px; height: 66px; border-radius: 50%;
+  background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.risk-circle-inner .rc-score { font-family: var(--font-head); font-size: 20px; line-height: 1; }
+.risk-circle-inner .rc-label { font-size: 8px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.risk-detail { flex: 1; }
+.risk-status-badge {
+  display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .5px;
+  padding: 4px 14px; border-radius: 100px; margin-bottom: 6px;
+}
+.risk-status-badge.critical { background: rgba(220,38,38,.1);  color: var(--critical); }
+.risk-status-badge.warning  { background: rgba(217,119,6,.1);  color: var(--warning); }
+.risk-status-badge.stable   { background: rgba(5,150,105,.1);  color: var(--stable); }
+.risk-reason { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 4px; }
+.risk-action { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* Vitals grid */
+.vitals-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.vital-tile { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+.vital-tile-label { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.vital-tile-value { font-family: var(--font-head); font-size: 18px; color: var(--text); }
+
+/* AI explanation */
+.ai-explain {
+  background: linear-gradient(135deg, rgba(79,110,247,.05), rgba(124,58,237,.05));
+  border: 1.5px solid rgba(79,110,247,.15); border-radius: 14px; padding: 16px 18px; margin-top: 12px;
+}
+.ai-explain-label { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.ai-explain-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;}50%{opacity:.3;} }
+.ai-explain-text { font-size: 13px; color: #4a5568; line-height: 1.65; }
+
+/* Symptom form */
+.symptom-form { display: flex; flex-direction: column; gap: 12px; }
+.symptom-textarea {
+  background: var(--surface2); border: 1.5px solid var(--border);
+  color: var(--text); font-family: var(--font-body); font-size: 14px;
+  padding: 14px 16px; border-radius: 12px; outline: none; resize: vertical; min-height: 100px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.symptom-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,.1); }
+.symptom-textarea::placeholder { color: var(--muted); }
+
+.symptom-extras { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.symptom-field label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+.symptom-field input, .symptom-field select {
+  width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+  color: var(--text); font-family: var(--font-body); font-size: 13px;
+  padding: 10px 12px; border-radius: 10px; outline: none; transition: border-color .2s;
+}
+.symptom-field input:focus,.symptom-field select:focus { border-color: var(--accent); }
+.symptom-field select option { background: var(--surface2); }
+
+.btn-submit {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 12px;
+  padding: 14px 28px; font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: opacity .2s, transform .2s; align-self: flex-start;
+}
+.btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+.btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Appointment slot */
+.appt-info {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--surface2); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 20px;
+}
+.appt-icon { font-size: 32px; }
+.appt-detail h3 { font-family: var(--font-head); font-size: 18px; margin-bottom: 4px; color: var(--accent); }
+.appt-detail p  { font-size: 13px; color: var(--muted); }
+.appt-capacity { font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 8px; }
+.appt-capacity.ok   { background: rgba(5,150,105,.1);  color: var(--stable); }
+.appt-capacity.near { background: rgba(217,119,6,.1);  color: var(--warning); }
+.appt-capacity.full { background: rgba(220,38,38,.1);  color: var(--critical); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 200;
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 14px 20px; font-size: 14px; color: var(--text);
+  transform: translateY(80px); opacity: 0; transition: all .35s cubic-bezier(.34,1.56,.64,1);
+  display: flex; align-items: center; gap: 10px; max-width: 340px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.1);
+}
+.toast.show { transform: none; opacity: 1; }
+.toast.success { border-color: rgba(5,150,105,.4); }
+.toast.error   { border-color: rgba(220,38,38,.4); }
+
+/* Loading spinner inside dashboard */
+.mini-loader { display: flex; justify-content: center; align-items: center; padding: 40px; }
+.spin { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg);} }
+
+/* Profile section */
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.profile-field { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.profile-field-label { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.profile-field-value { font-size: 14px; font-weight: 600; color: var(--text); }
+.btn-edit-profile {
+  background: rgba(79,110,247,.08); border: 1.5px solid rgba(79,110,247,.3);
+  color: var(--accent); border-radius: 10px; padding: 10px 18px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+}
+.btn-edit-profile:hover { background: rgba(79,110,247,.15); }
+
+/* Profile modal */
+.profile-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(6px);
+  z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.profile-modal-overlay.open { opacity: 1; pointer-events: all; }
+.profile-modal {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px;
+  width: 100%; max-width: 440px; padding: 32px;
+  transform: translateY(20px) scale(.97); transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 20px 60px rgba(79,110,247,.12);
+}
+.profile-modal-overlay.open .profile-modal { transform: none; }
+.profile-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.profile-modal-title { font-family: var(--font-head); font-size: 20px; color: var(--text); }
+.profile-modal-close { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 16px; cursor: pointer; padding: 5px 9px; }
+.profile-modal-close:hover { border-color: var(--accent); color: var(--accent); }
+.profile-modal-body {}
+
+@media (max-width: 600px) {
+  .vitals-grid { grid-template-columns: repeat(2,1fr); }
+  .symptom-extras { grid-template-columns: 1fr; }
+  .login-card { padding: 32px 24px; }
+  .portal-header { padding: 14px 20px; }
+  #dashboard-screen { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ── -->
+  <div class="portal-header">
+    <div class="portal-logo">
+      <div class="portal-logo-icon">🏥</div>
+      <div class="portal-logo-text">
+        <h1>HealthWatch Portal</h1>
+        <p>Patient Self-Service</p>
+      </div>
+    </div>
+    <a class="btn-back" href="index.html">← Hospital Dashboard</a>
+  </div>
+
+  <!-- ══════════════ LOGIN SCREEN ══════════════ -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-hero">
+        <div class="login-hero-icon">🩺</div>
+        <h2>Welcome Back</h2>
+        <p>Enter your registered name and phone number to access your health dashboard.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="login-name" type="text" placeholder="e.g. Ravi Kumar" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Registered Phone Number</label>
+        <input class="form-input" id="login-phone" type="tel" placeholder="e.g. +91 98765 43210" autocomplete="tel" />
+      </div>
+      <div class="login-error" id="login-error">❌ Patient not found. Please check your details.</div>
+      <button class="btn-login" onclick="doLogin()">🔓 Access My Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ DASHBOARD SCREEN ══════════════ -->
+  <div id="dashboard-screen">
+
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2>Hello, <span id="dash-name">—</span> 👋</h2>
+        <p>Here's your latest health overview and appointment information.</p>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+
+    <!-- Mini status cards -->
+    <div class="status-card-row">
+      <div class="status-card" id="sc-risk-wrap">
+        <div class="sc-label">Risk Score</div>
+        <div class="sc-value" id="sc-risk">—</div>
+      </div>
+      <div class="status-card appt-card">
+        <div class="sc-label">Next Appointment</div>
+        <div class="sc-value" id="sc-appt">—</div>
+      </div>
+      <div class="status-card" id="sc-status-wrap">
+        <div class="sc-label">Current Status</div>
+        <div class="sc-value" id="sc-status">—</div>
+      </div>
+      <div class="status-card" style="border-color:rgba(79,110,247,.3);background:rgba(79,110,247,.03);">
+        <div class="sc-label">Priority Rank</div>
+        <div class="sc-value" id="sc-rank" style="color:var(--accent);">—</div>
+      </div>
+    </div>
+
+    <!-- Risk Overview -->
+    <div class="section-card">
+      <div class="section-card-title">❤️ Health Overview</div>
+      <div id="health-loading" class="mini-loader"><div class="spin"></div></div>
+      <div id="health-content" style="display:none;">
+        <div class="risk-meter">
+          <div class="risk-circle" id="risk-circle">
+            <div class="risk-circle-inner">
+              <span class="rc-score" id="rc-score">—</span>
+              <span class="rc-label">Risk</span>
+            </div>
+          </div>
+          <div class="risk-detail">
+            <div class="risk-status-badge" id="risk-badge">Stable</div>
+            <div class="risk-reason" id="risk-reason">—</div>
+            <div class="risk-action" id="risk-action">—</div>
+          </div>
+        </div>
+        <div class="vitals-grid">
+          <div class="vital-tile"><div class="vital-tile-label">Heart Rate</div><div class="vital-tile-value" id="v-hr">—</div></div>
+          <div class="vital-tile"><div class="vital-tile-label">Temperature</div><div class="vital-tile-value" id="v-temp">—</div></div>
+          <div class="vital-tile"><div class="vital-tile-label">Blood Pressure</div><div class="vital-tile-value" id="v-bp">—</div></div>
+          <div class="vital-tile"><div class="vital-tile-label">Fatigue</div><div class="vital-tile-value" id="v-fatigue">—</div></div>
+        </div>
+        <div class="ai-explain">
+          <div class="ai-explain-label"><div class="ai-explain-dot"></div>AI Medical Summary</div>
+          <div class="ai-explain-text" id="ai-text">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointment Info -->
+    <div class="section-card">
+      <div class="section-card-title">📅 Your Appointment</div>
+      <div class="appt-info">
+        <div class="appt-icon">🗓️</div>
+        <div class="appt-detail" style="flex:1;">
+          <h3 id="appt-date">—</h3>
+          <p id="appt-action">—</p>
+        </div>
+        <div class="appt-capacity" id="appt-capacity">—</div>
+      </div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="section-card">
+      <div class="section-card-title">⚙️ My Profile</div>
+      <div id="profile-content" style="display:none;">
+        <div class="profile-grid">
+          <div class="profile-field">
+            <div class="profile-field-label">Patient ID</div>
+            <div class="profile-field-value" id="prof-id">—</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Disease Type</div>
+            <div class="profile-field-value" id="prof-type">—</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Age</div>
+            <div class="profile-field-value" id="prof-age">—</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Gender</div>
+            <div class="profile-field-value" id="prof-gender">—</div>
+          </div>
+          <div class="profile-field">
+            <div class="profile-field-label">Contact</div>
+            <div class="profile-field-value" id="prof-contact">—</div>
+          </div>
+        </div>
+        <button class="btn-edit-profile" onclick="openEditProfile()">✏️ Edit My Contact Info</button>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="profile-modal-overlay" id="profile-modal-overlay" onclick="if(event.target===this)closeEditProfile()">
+      <div class="profile-modal">
+        <div class="profile-modal-header">
+          <div class="profile-modal-title">Edit Contact Info</div>
+          <button class="profile-modal-close" onclick="closeEditProfile()">✕</button>
+        </div>
+        <div class="profile-modal-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">You can update your contact number below. Other details must be changed by hospital staff.</p>
+          <div class="form-group">
+            <label class="form-label">Contact Number</label>
+            <input class="form-input" id="edit-contact" type="tel" placeholder="e.g. +91 98765 43210" />
+          </div>
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <button class="btn-submit" style="flex:1;text-align:center;" onclick="submitProfileEdit()">💾 Save Changes</button>
+            <button onclick="closeEditProfile()" style="flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Symptom Submission -->
+    <div class="section-card">
+      <div class="section-card-title">💬 Report Symptoms</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+        Tell us how you're feeling today. Your symptoms update your risk score and may adjust your appointment priority.
+      </p>
+      <div class="symptom-form">
+        <textarea class="symptom-textarea" id="sym-text" placeholder="Describe your symptoms… e.g. nausea, chest pain, dizziness, shortness of breath"></textarea>
+        <div class="symptom-extras">
+          <div class="symptom-field">
+            <label>Heart Rate (bpm)</label>
+            <input type="number" id="sym-hr" placeholder="e.g. 92" />
+          </div>
+          <div class="symptom-field">
+            <label>Temperature (°C)</label>
+            <input type="number" step="0.1" id="sym-temp" placeholder="e.g. 37.4" />
+          </div>
+          <div class="symptom-field">
+            <label>Fatigue Level (1–10)</label>
+            <input type="number" min="1" max="10" id="sym-fatigue" placeholder="e.g. 6" />
+          </div>
+          <div class="symptom-field">
+            <label>Blood Pressure</label>
+            <input type="text" id="sym-bp" placeholder="e.g. 130/85" />
+          </div>
+          <div class="symptom-field">
+            <label>Missed Medication?</label>
+            <select id="sym-missed">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-submit" id="submit-btn" onclick="submitSymptoms()">🚀 Submit & Update Risk</button>
+      </div>
+    </div>
+
+  </div><!-- /dashboard-screen -->
+</div><!-- /page -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "http://localhost:5000";
+const MAX_CAP = 20;
+
+let currentPatient = null;
+
+// ─── Login ─────────────────────────────────────────────────
+async function doLogin() {
+  const name  = document.getElementById("login-name").value.trim().toLowerCase();
+  const phone = document.getElementById("login-phone").value.trim().replace(/\s+/g,"");
+  const errEl = document.getElementById("login-error");
+  errEl.style.display = "none";
+
+  if (!name || !phone) { errEl.textContent = "⚠️ Please enter both name and phone number."; errEl.style.display = "block"; return; }
+
+  try {
+    const res = await fetch(`${API}/patients`);
+    if (!res.ok) throw new Error("backend");
+    const patients = await res.json();
+
+    // Match by name (case-insensitive) and last 10 digits of contact
+    const stripped = phone.replace(/\D/g,"").slice(-10);
+    const match = patients.find(p => {
+      const pName    = (p.name || "").toLowerCase();
+      const pContact = (p.contact || "").replace(/\D/g,"").slice(-10);
+      return pName.includes(name) && pContact === stripped;
+    });
+
+    if (!match) {
+      errEl.textContent = "❌ Patient not found. Please check your details.";
+      errEl.style.display = "block"; return;
+    }
+
+    currentPatient = match;
+    sessionStorage.setItem("portal_pid", match.patient_id);
+    showDashboard(match);
+  } catch(e) {
+    errEl.textContent = "⚠️ Cannot connect to hospital system. Try again later.";
+    errEl.style.display = "block";
+  }
+}
+
+// ─── Dashboard ─────────────────────────────────────────────
+function showDashboard(p) {
+  document.getElementById("login-screen").style.display    = "none";
+  document.getElementById("dashboard-screen").style.display = "block";
+  document.getElementById("health-loading").style.display   = "flex";
+  document.getElementById("health-content").style.display   = "none";
+  populateDashboard(p);
+}
+
+function populateDashboard(p) {
+  currentPatient = p;
+  const v = p.vitals || {};
+  const statusLc = (p.status || "stable").toLowerCase();
+  const statusColors = { critical: "#dc2626", warning: "#d97706", stable: "#059669" };
+  const clr = statusColors[statusLc] || "#059669";
+
+  document.getElementById("dash-name").textContent = p.name;
+  document.getElementById("sc-risk").textContent   = p.risk;
+  document.getElementById("sc-appt").textContent   = p.next_appointment || "—";
+  document.getElementById("sc-status").textContent = p.status;
+  document.getElementById("sc-rank").textContent   = `#${p.priority_rank}`;
+
+  // Status card coloring
+  const riskWrap = document.getElementById("sc-risk-wrap");
+  const statusWrap = document.getElementById("sc-status-wrap");
+  riskWrap.className   = `status-card ${statusLc}-card`;
+  statusWrap.className = `status-card ${statusLc}-card`;
+
+  // Risk circle
+  const pct = Math.round((p.risk / 100) * 360);
+  const circle = document.getElementById("risk-circle");
+  circle.style.setProperty("--risk-clr", clr);
+  circle.style.setProperty("--risk-pct", pct + "deg");
+  circle.style.setProperty("--risk-shadow", `rgba(${statusLc === "critical" ? "220,38,38" : statusLc === "warning" ? "217,119,6" : "5,150,105"},.2)`);
+
+  document.getElementById("rc-score").textContent = p.risk;
+  document.getElementById("rc-score").style.color = clr;
+
+  const badge = document.getElementById("risk-badge");
+  badge.textContent = p.status;
+  badge.className   = `risk-status-badge ${statusLc}`;
+
+  document.getElementById("risk-reason").textContent = "Risk factors: " + (p.reason || "None detected");
+  document.getElementById("risk-action").textContent = "→ " + (p.next_action || "—");
+
+  document.getElementById("v-hr").textContent      = v.heart_rate    ? `${v.heart_rate} bpm` : "—";
+  document.getElementById("v-temp").textContent    = v.temperature   ? `${v.temperature}°C`  : "—";
+  document.getElementById("v-bp").textContent      = v.blood_pressure || "—";
+  document.getElementById("v-fatigue").textContent = v.fatigue_level  ? `${v.fatigue_level}/10` : "—";
+  document.getElementById("ai-text").textContent   = p.ai_explanation || "—";
+
+  // Appointment
+  document.getElementById("appt-date").textContent   = p.next_appointment || "—";
+  document.getElementById("appt-action").textContent = p.next_action || "—";
+  // Simulate capacity (based on priority rank)
+  const remaining = Math.max(0, MAX_CAP - (p.priority_rank || 1) + 1);
+  const capEl = document.getElementById("appt-capacity");
+  if (remaining === 0)       { capEl.textContent = "Fully Booked"; capEl.className = "appt-capacity full"; }
+  else if (remaining <= 5)   { capEl.textContent = `${remaining} slots left`; capEl.className = "appt-capacity near"; }
+  else                       { capEl.textContent = `${remaining} slots open`; capEl.className = "appt-capacity ok"; }
+
+  document.getElementById("health-loading").style.display = "none";
+  document.getElementById("health-content").style.display = "block";
+
+  // Profile section
+  document.getElementById("prof-id").textContent      = p.patient_id || "—";
+  document.getElementById("prof-type").textContent    = p.type       || "—";
+  document.getElementById("prof-age").textContent     = p.age        || "—";
+  document.getElementById("prof-gender").textContent  = p.gender     || "—";
+  document.getElementById("prof-contact").textContent = p.contact    || "—";
+  document.getElementById("profile-content").style.display = "block";
+}
+
+// ─── Submit Symptoms ───────────────────────────────────────
+async function submitSymptoms() {
+  if (!currentPatient) return;
+  const text = document.getElementById("sym-text").value.trim();
+  if (!text) { showToast("⚠️ Please describe your symptoms.", "error"); return; }
+
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = true; btn.textContent = "Submitting…";
+
+  const payload = {
+    patient_id:        currentPatient.patient_id,
+    symptoms:          text,
+    heart_rate:        document.getElementById("sym-hr").value,
+    temperature:       document.getElementById("sym-temp").value,
+    blood_pressure:    document.getElementById("sym-bp").value,
+    fatigue_level:     document.getElementById("sym-fatigue").value,
+    missed_medication: document.getElementById("sym-missed").value,
+  };
+
+  try {
+    const res = await fetch(`${API}/patient_symptoms`, {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("error");
+    const updated = await res.json();
+    currentPatient = updated;
+    populateDashboard(updated);
+    showToast("✅ Symptoms recorded! Your risk score has been updated.", "success");
+    // Clear form
+    ["sym-text","sym-hr","sym-temp","sym-bp","sym-fatigue"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("sym-missed").value = "No";
+  } catch(e) {
+    showToast("⚠️ Could not submit symptoms. Backend may be offline.", "error");
+  } finally {
+    btn.disabled = false; btn.textContent = "🚀 Submit & Update Risk";
+  }
+}
+
+// ─── Edit Profile ──────────────────────────────────────────
+function openEditProfile() {
+  if (!currentPatient) return;
+  document.getElementById("edit-contact").value = currentPatient.contact || "";
+  document.getElementById("profile-modal-overlay").classList.add("open");
+}
+
+function closeEditProfile() {
+  document.getElementById("profile-modal-overlay").classList.remove("open");
+}
+
+async function submitProfileEdit() {
+  if (!currentPatient) return;
+  const newContact = document.getElementById("edit-contact").value.trim();
+  if (!newContact) { showToast("⚠️ Please enter a contact number.", "error"); return; }
+
+  try {
+    const res = await fetch(`${API}/update_patient`, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        patient_id: currentPatient.patient_id,
+        contact:    newContact,
+      })
+    });
+    if (!res.ok) throw new Error("error");
+    // Optimistically update local data
+    currentPatient = { ...currentPatient, contact: newContact };
+    document.getElementById("prof-contact").textContent = newContact;
+    closeEditProfile();
+    showToast("✅ Contact updated successfully!", "success");
+  } catch(e) {
+    showToast("⚠️ Could not update. Backend may be offline.", "error");
+  }
+}
+
+// ─── Logout ────────────────────────────────────────────────
+function doLogout() {
+  currentPatient = null;
+  sessionStorage.removeItem("portal_pid");
+  document.getElementById("dashboard-screen").style.display = "none";
+  document.getElementById("login-screen").style.display    = "flex";
+  document.getElementById("login-name").value  = "";
+  document.getElementById("login-phone").value = "";
+  document.getElementById("login-error").style.display = "none";
+  document.getElementById("profile-content").style.display = "none";
+}
+
+// ─── Toast ─────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = "success") {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = "toast"; }, 4000);
+}
+
+// ─── Enter key on login ────────────────────────────────────
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && document.getElementById("login-screen").style.display !== "none") doLogin();
+});
+
+// ─── Auto-refresh patient data every 10s if logged in ─────
+setInterval(async () => {
+  if (!currentPatient) return;
+  try {
+    const res = await fetch(`${API}/patients`);
+    if (!res.ok) return;
+    const patients = await res.json();
+    const updated = patients.find(p => p.patient_id === currentPatient.patient_id);
+    if (updated) populateDashboard(updated);
+  } catch(e) {}
+}, 10000);
+</script>
+</body>
+</html>

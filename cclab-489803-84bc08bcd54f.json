@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "cclab-489803",
+  "private_key_id": "84bc08bcd54f6981230e859846f412ace0bd5da6",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDPRUb2g8R5fgkx\n+BYIR4ZD6lwsSRyUB+xi5mdfDH+BpgK0USSjcgjkEPmN3rCUv7J/NlAYluvdc3wv\n3tIxmofCk1Cvztw6+bMaH5T3/F5gq68XPCNMOPf3prDpAYuKYuuqGis9gj3cJOK4\nkiPrclbFbmx5X3moWztqVICvFwejbXu0+/bVG9X95/SfkiyWfcQs3d8QtKiGsTbF\n11mQAzhtwizBoObr4Q6eqVT9TbygH5WC56X8/46y4akbAuWYZdAMf2D7UwMKqD1S\nBf9Fhcpedkkfg357QkKgm92wCiz4degGLC1aBnpXqOnD+W52h6RrKhvUr6LiNyir\nM6BHWhYbAgMBAAECggEABFiNvfJMWC+cS0rKIxw2oZ8aChyVDvRB8KS+6vDHGaQi\ngKd6t6+FYByjjLdgkxjGyh4kAm3MZuU9fwrpxXBlcg2Sa8JbvsbRczu6Mtl3HPIP\ng9K0HdsR75X6HqCXcGCy33bHdTtLdcCHsbequQyWvFtLDILPkHDOuOPkPfBRuXQ+\nm1gUg7iZB6qy5zeKWCfdO7R9S6+q92SCrYAclTYgeY5Vw31uRoq3WgtU3x4cgHAL\nb+fsnR1rSonEUECPepz99jf7JFRNENUDh7UI598gIxikexCNJMkbfsXJAahOl4ls\nUj0Vxt/NGFnJYfVZwsDaZum0wbORbLnTD6cJmm315QKBgQDnW0OkXKTXDBwuGtzv\nv7sa6C/Kzpz3OZDo+qErDXHpOxFOVxuCW/mVdjG0++G5wqf8Ifqp/B7XGlg1/+lp\nYEAcLDUKAbzOVJIfe11s4fYp06a3IP7Vo8z042JNWBDmmmTBPfa7PMF6ttF8ra5R\nIpnlpJnBcosN5dZFWoAJpcPc/QKBgQDlWTpXvau9SuoPtzSYaRwuedosLF7BDJhK\n6aBFlbNMsyDpDQFTQiSVCZVwpxzNsWydJ/gxSTtaJB1fhiSrwKACwoTFORU6/sdn\n02LbrC+0/mhwhgCV7caYoNRthDZM8UHYIkJmLGM1x3G/h4uIeypsnn1Pfl/aMSF+\nLRvIjpS29wKBgQDL1AktJn4IBGBTclFSXF4w330ztYJvAWWdDSqvLoI8VFDz7ySK\nXhPuzRoP9JYzPb8YEKux1TEqm8g5kwSGVUlGSOBVt6ArPDEc0WhHBHEG+rR3xPcf\nK9fnrOkvcTY6pK293qSg428meSjpKm9Yhh6GRtU7rHm8PdDge1Iwrb141QKBgH1i\nc7AGRL7fFulymnF8fWi3O1yNAVx/Oz8xTGredcDH6YUflArljURhke6dnfSiPCQK\n9vhS9fzI47oWhzPSwmff2mBMXdv78B5GBbTdBNPphkWGLQnKjZlhy+D3uAwGlZ3I\n1Q4w1ChRmlFAlDsQQthRKWbtSw/pbksh9B+IO6tvAoGAT7OEieBWgMKdW+AUL2kD\nkeodpMMgBFi1y1E4EV1uCcl8hUMJ4kt2kJjCK3dR7q7NCbdQ8zirznyL1c3q+5S7\nsiXGHYfUdTIHTjz/Zps8CXXzXhFVWFU+/MaOko4D18B4IcnNP58jP2T3ssj/P+KF\nTOGg65DabDuzo2FxaTpDcfk=\n-----END PRIVATE KEY-----\n",
+  "client_email": "vemana-hacakathon@cclab-489803.iam.gserviceaccount.com",
+  "client_id": "117348715937801474213",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/vemana-hacakathon%40cclab-489803.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
